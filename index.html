@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astral Aroma Atelier | 星と香りのパーソナル調合カルテ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Astronomy Engine (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Noto+Serif+JP:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', '"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Cormorant Garamond"', '"Noto Serif JP"', 'serif'],
+                    },
+                    colors: {
+                        cosmic: {
+                            950: '#090710',
+                            900: '#110d1d',
+                            800: '#1c1630',
+                            700: '#2a2247',
+                        },
+                        gold: {
+                            300: '#f5e0a3',
+                            400: '#e2c275',
+                            500: '#c9a34e',
+                            600: '#a37e32',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090710;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(110, 72, 170, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(201, 163, 78, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(28, 22, 48, 0.8) 0%, #090710 100%);
+            color: #f3efe6;
+            min-height: 100vh;
+        }
+
+        /* ガラスモーフィズム効果 */
+        .glass-panel {
+            background: rgba(28, 22, 48, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 194, 117, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card {
+            background: rgba(17, 13, 29, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 194, 117, 0.15);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(226, 194, 117, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(201, 163, 78, 0.15);
+        }
+
+        /* ゴールドグラデーションテキスト */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #f5e0a3 0%, #c9a34e 50%, #f5e0a3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090710;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2247;
+            border-radius: 3px;
+        }
+
+        /* 日付・時間入力のアイコン色調整＆iOSはみ出し完全防止 */
+        input[type="date"],
+        input[type="time"] {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            min-height: 48px;
+            background: transparent;
+            border: none;
+        }
+        input[type="date"]::-webkit-date-and-time-value,
+        input[type="time"]::-webkit-date-and-time-value {
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            input[type="date"]::-webkit-date-and-time-value,
+            input[type="time"]::-webkit-date-and-time-value {
+                text-align: left;
+            }
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) sepia(0.5) saturate(3) hue-rotate(10deg);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="font-serif antialiased selection:bg-gold-500 selection:text-cosmic-950">
+
+    <!-- 背景装飾の星々 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
+        <div class="absolute top-10 left-1/4 w-1 h-1 bg-gold-300 rounded-full animate-pulse"></div>
+        <div class="absolute top-1/3 right-1/5 w-1.5 h-1.5 bg-purple-300 rounded-full animate-pulse-slow"></div>
+        <div class="absolute bottom-1/4 left-1/6 w-1 h-1 bg-gold-400 rounded-full animate-pulse"></div>
+        <div class="absolute top-2/3 right-1/3 w-1 h-1 bg-white rounded-full animate-pulse-slow"></div>
+    </div>
+
+    <!-- メインコンテナ -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- ヘッダー -->
+        <header class="text-center mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold-500/30 bg-cosmic-800/60 text-gold-300 text-xs tracking-widest uppercase mb-3">
+                <i class="fa-solid fa-sparkles text-[10px]"></i>
+                <span>Astral Botanical Apothecary</span>
+                <i class="fa-solid fa-sparkles text-[10px]"></i>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-display font-bold tracking-wider text-gold-gradient mb-3">
+                Astral Aroma Atelier
+            </h1>
+            <p class="text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
+                精密な天体計算（Astronomy Engine）により、あなたの出生図に刻まれた星の配置から<br class="hidden sm:inline">
+                運命を拓く「あなただけのオーダーメイド精油レシピ」を調合します。
+            </p>
+        </header>
+
+        <!-- 入力フォームセクション -->
+        <section class="glass-panel rounded-2xl p-5 sm:p-8 mb-10 max-w-3xl mx-auto overflow-hidden">
+            <h2 class="text-lg sm:text-xl font-semibold text-gold-300 mb-6 flex items-center gap-2 border-b border-gold-500/20 pb-3">
+                <i class="fa-regular fa-compass text-gold-400"></i>
+                <span>出生データの入力</span>
+            </h2>
+
+            <form id="astro-form" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- 生年月日 -->
+                    <div class="min-w-0">
+                        <label for="birth-date" class="block text-xs uppercase tracking-wider text-gold-300/90 mb-2">
+                            生年月日 <span class="text-rose-400">*</span>
+                        </label>
+                        <div class="w-full overflow-hidden bg-cosmic-900/90 border border-gold-500/30 rounded-xl focus-within:border-gold-400 transition">
+                            <input type="date" id="birth-date" required value="1995-08-15"
+                                class="px-4 py-3 text-stone-100 text-center sm:text-left focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 出生時刻 -->
+                    <div class="min-w-0">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="birth-time" class="block text-xs uppercase tracking-wider text-gold-300/90">
+                                出生時刻（月の正確な計算に推奨）
+                            </label>
+                        </div>
+                        <div class="w-full overflow-hidden bg-cosmic-900/90 border border-gold-500/30 rounded-xl focus-within:border-gold-400 transition">
+                            <input type="time" id="birth-time" value="12:00"
+                                class="px-4 py-3 text-stone-100 text-center sm:text-left focus:outline-none">
+                        </div>
+                        <div class="mt-2 flex items-center gap-2">
+                            <input type="checkbox" id="unknown-time" class="rounded border-gold-500/40 bg-cosmic-900 text-gold-500 focus:ring-gold-500">
+                            <label for="unknown-time" class="text-xs text-stone-400 cursor-pointer">出生時刻が不明（正午12:00で計算）</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 調合ボタン -->
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-gold-600 via-gold-400 to-gold-600 text-cosmic-950 font-bold text-base sm:text-lg tracking-wider shadow-lg shadow-gold-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>ホロスコープを解析して精油を調合する</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 結果表示エリア（初期は非表示） -->
+        <main id="result-section" class="hidden space-y-8 animate-fade-in">
+            
+            <!-- 1. あなたのホロスコープ調合カルテ -->
+            <section class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-dharmachakra text-8xl text-gold-300"></i>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold-500/20 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs text-gold-400 tracking-widest uppercase">Personal Horoscope Chart</span>
+                        <h2 class="text-2xl font-bold text-stone-100 mt-0.5">あなたのホロスコープ調合カルテ</h2>
+                    </div>
+                    <div id="calc-timestamp" class="text-xs text-stone-400 bg-cosmic-900/80 px-3 py-1.5 rounded-lg border border-stone-700">
+                        <!-- 計算日時が入る -->
+                    </div>
+                </div>
+
+                <!-- 天体と星座・アロマのグリッド -->
+                <div id="planet-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <!-- JSで動的に天体カードを生成 -->
+                </div>
+
+                <p class="text-xs text-stone-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-gold-400"></i>
+                    <span>各アロマ名をクリックすると、精油の詳しいプロフィールと効能をご覧いただけます。</span>
+                </p>
+            </section>
+
+            <!-- 1.5 今日のバイオリズム（トランジットの月 × ネイタル天体） -->
+            <section class="glass-panel rounded-2xl p-6 sm:p-8 border border-indigo-400/30 relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-indigo-400/20 pb-4 mb-5">
+                    <div>
+                        <span class="text-xs text-indigo-300 tracking-widest uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-moon"></i> Cosmic Biorhythm & Event Planner
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-stone-100 mt-0.5">バイオリズム調合（トランジットの月）</h2>
+                        <p class="text-xs text-stone-400 mt-1">今日だけでなく、大切な「勝負の日・デート・予定日」を指定して事前に調合できます</p>
+                    </div>
+                    
+                    <!-- 日付指定コントロール（勝負の日シミュレーター） -->
+                    <div class="flex flex-wrap items-center gap-2 bg-cosmic-900/90 p-2.5 rounded-xl border border-indigo-500/30">
+                        <label for="target-transit-date" class="text-xs text-indigo-200 font-semibold whitespace-nowrap pl-1">
+                            <i class="fa-regular fa-calendar-check mr-1"></i>対象日：
+                        </label>
+                        <div class="overflow-hidden bg-cosmic-950 border border-indigo-400/40 rounded-lg focus-within:border-gold-400 transition">
+                            <input type="date" id="target-transit-date" onchange="updateTransitForSelectedDate()"
+                                class="px-2.5 py-1.5 text-xs text-stone-100 focus:outline-none min-h-[34px]">
+                        </div>
+                        <button type="button" onclick="resetTransitToToday()"
+                            class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs transition whitespace-nowrap">
+                            今日に戻す
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 選択日の空の月バッジ -->
+                <div class="mb-4 flex justify-end">
+                    <div id="transit-timestamp" class="text-xs text-indigo-200 bg-indigo-950/70 px-3 py-1.5 rounded-lg border border-indigo-500/30 inline-flex items-center gap-1.5">
+                        <!-- 指定日の空の月 -->
+                    </div>
+                </div>
+
+                <!-- 現在の空の月＆アスペクトバランス調整メッセージ -->
+                <div id="biorhythm-status-box" class="mb-6">
+                    <!-- JSで動的生成 -->
+                </div>
+
+                <!-- 目的別「ネイタル天体 × 今の月」掛け合わせガイド -->
+                <div class="mb-4">
+                    <h3 class="text-xs font-bold text-gold-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-sparkles"></i> 今の運気の波に乗る「目的別・掛け合わせレシピ」
+                    </h3>
+                    <div id="biorhythm-combos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- JSで動的生成 -->
+                    </div>
+                </div>
+
+                <!-- 開閉式：各天体の役割と香りの導き方メソッド -->
+                <div class="mt-5 pt-4 border-t border-stone-800">
+                    <button type="button" onclick="toggleMethodGuide()" class="w-full flex items-center justify-between text-left px-4 py-3 rounded-xl bg-cosmic-900/80 hover:bg-cosmic-800/80 border border-gold-500/25 transition">
+                        <span class="text-xs sm:text-sm font-semibold text-gold-300 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>各天体の役割と「今使うと良いアロマ」の導き方（3ステップ解説）</span>
+                        </span>
+                        <i id="method-guide-icon" class="fa-solid fa-chevron-down text-xs text-gold-400 transition-transform duration-300"></i>
+                    </button>
+
+                    <div id="method-guide-content" class="hidden mt-3 p-5 rounded-xl bg-cosmic-950/80 border border-stone-800 space-y-5 text-xs sm:text-sm text-stone-300">
+                        <!-- 3ステップ解説 -->
+                        <div>
+                            <h4 class="font-bold text-gold-300 mb-2">✨ 具体的な導き方の3ステップ</h4>
+                            <ol class="space-y-2 list-decimal list-inside text-xs text-stone-300 leading-relaxed">
+                                <li><strong class="text-stone-100">目的の天体を特定する：</strong>「恋愛運」ならネイタル金星、「行動運」ならネイタル火星など、テーマに対応する出生図の星座アロマを選びます。</li>
+                                <li><strong class="text-stone-100">「今」のバイオリズムを掛け合わせる：</strong>現在（トランジット）の月が位置する星座（約2.5日ごとに移動）のアロマをブレンドし、その日の運気の波に乗ります。</li>
+                                <li><strong class="text-stone-100">バランス調整をする：</strong>トランジットの月がネイタルの火星や金星とハードな角度（90度・180度）をとり空回りしやすい時期は、あえて反対の性質を持つ「鎮静系アロマ」を加えて心身を落ち着かせます。</li>
+                            </ol>
+                        </div>
+
+                        <!-- 天体役割一覧 -->
+                        <div>
+                            <h4 class="font-bold text-gold-300 mb-2">🪐 各天体・要素の役割</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-amber-300">ネイタル太陽（人生の軸・本来の輝き）</span>
+                                    <p class="text-stone-400 mt-0.5">自分のエネルギーの土台を作る「ベース香り」になります。</p>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-indigo-300">ネイタル月（感情・リラックス・素の自分）</span>
+                                    <p class="text-stone-400 mt-0.5">心が疲れた時や安心したい時に使う「癒やしの香り」です。</p>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-emerald-300">ネイタル水星（知性・コミュニケーション）</span>
+                                    <p class="text-stone-400 mt-0.5">仕事運や会話・発信をスムーズにしたい時に取り入れます。</p>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-rose-300">ネイタル金星（恋愛運・魅力・喜び）</span>
+                                    <p class="text-stone-400 mt-0.5">恋愛運を高めたい時や、自分の魅力を引き出したい時の主役です。</p>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-orange-300">ネイタル火星（行動運・情熱・やる気）</span>
+                                    <p class="text-stone-400 mt-0.5">一歩踏み出す勇気や行動力が欲しい時のスイッチになります。</p>
+                                </div>
+                                <div class="p-2.5 rounded-lg bg-cosmic-900/70 border border-stone-800">
+                                    <span class="font-bold text-cyan-300">トランジットの月（今のバイオリズム）</span>
+                                    <p class="text-stone-400 mt-0.5">約2.5日ごとに移動する現在の空の月。「今日・今週使うべき香り」を決めます。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 安全アラート（光毒性など該当時に自動表示） -->
+            <div id="safety-alert-box" class="hidden rounded-2xl p-5 bg-amber-950/60 border border-amber-500/50 flex items-start gap-4 shadow-lg">
+                <div class="p-2.5 rounded-full bg-amber-500/20 text-amber-400 shrink-0 mt-0.5">
+                    <i class="fa-solid fa-sun text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-amber-300 mb-1">【重要】光毒性に関する安全アラート</h3>
+                    <p id="safety-alert-text" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                        ※柑橘系精油が含まれるため、肌につけた直後の直射日光は避けてください（光毒性注意）。日中外出する際は、衣服で隠れる部位に使用するか、ルームスプレーとしてお楽しみください。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. レシピ切り替えタブ（テーマ別クラフト vs 黄金比率の開運香水） -->
+            <section class="glass-panel rounded-2xl p-6 sm:p-8">
+                <!-- タブナビゲーション -->
+                <div class="flex flex-col sm:flex-row gap-3 mb-8 border-b border-gold-500/20 pb-4">
+                    <button type="button" id="tab-craft" onclick="switchRecipeTab('craft')"
+                        class="flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gold-500 text-cosmic-950 shadow-md">
+                        <i class="fa-solid fa-spray-can-sparkles"></i>
+                        <span>テーマ別アロマスプレー（10ml）</span>
+                    </button>
+                    <button type="button" id="tab-perfume" onclick="switchRecipeTab('perfume')"
+                        class="flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-cosmic-900/80 text-stone-300 border border-gold-500/30 hover:border-gold-400">
+                        <i class="fa-solid fa-flask"></i>
+                        <span>全天体ブレンド開運香水（10ml）</span>
+                    </button>
+                </div>
+
+                <!-- タブコンテンツ A: テーマ別アロマスプレー（4つのテーマすべて一覧表示） -->
+                <div id="content-craft" class="space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-cosmic-900/70 p-5 rounded-xl border border-gold-500/20">
+                        <div>
+                            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30 mb-2">
+                                4つの願い別・全レシピ一覧
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-bold text-stone-100">黄金の滴数バランス・アロマスプレーレシピ</h3>
+                            <p class="text-xs text-stone-400 mt-1">すべて 10ml容器（精油合計 5滴 ／ 濃度 約2.5%）で作れます</p>
+                        </div>
+                        <button type="button" onclick="copyRecipe('craft')" class="text-xs px-3.5 py-2 rounded-lg bg-cosmic-800 hover:bg-cosmic-700 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>全4テーマのレシピをコピー</span>
+                        </button>
+                    </div>
+
+                    <!-- 4つのテーマ別レシピカード一覧（JSで動的生成） -->
+                    <div id="all-themes-craft-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- JSで4テーマ分のカードを生成 -->
+                    </div>
+
+                    <!-- アロマスプレーの作り方＆基材 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gold-500/15">
+                        <div class="bg-cosmic-900/50 p-5 rounded-xl border border-stone-800">
+                            <h4 class="text-sm font-bold text-gold-300 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check"></i> 用意する基材（10ml容器分）
+                            </h4>
+                            <ul class="text-xs sm:text-sm text-stone-300 space-y-2">
+                                <li class="flex justify-between border-b border-stone-800 pb-1.5">
+                                    <span>無水エタノール</span>
+                                    <span class="font-semibold text-gold-300">2ml</span>
+                                </li>
+                                <li class="flex justify-between border-b border-stone-800 pb-1.5">
+                                    <span>精製水（またはミネラルウォーター）</span>
+                                    <span class="font-semibold text-gold-300">8ml</span>
+                                </li>
+                                <li class="flex justify-between pb-1">
+                                    <span>遮光スプレーボトル（ガラス製推奨）</span>
+                                    <span class="font-semibold text-gold-300">10ml用 1本</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-cosmic-900/50 p-5 rounded-xl border border-stone-800">
+                            <h4 class="text-sm font-bold text-gold-300 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-mortar-pestle"></i> アロマスプレーの作り方
+                            </h4>
+                            <ol class="text-xs sm:text-sm text-stone-300 space-y-2 list-decimal list-inside leading-relaxed">
+                                <li>ガラス製スプレー容器に<span class="text-gold-300">無水エタノール 2ml</span>を入れます。</li>
+                                <li>上記のレシピ通りに<span class="text-gold-300">精油（合計5滴）</span>を垂らし、ボトルを軽く回してよく混ぜます。</li>
+                                <li><span class="text-gold-300">精製水 8ml</span>を加え、スプレーの蓋を閉めてよく振り混ぜたら完成です。</li>
+                                <li class="text-stone-400 text-xs mt-1">※水と油は分離しやすいため、ご使用前には必ずよく振ってください（使用期限：約2週間）。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- タブコンテンツ B: 全天体ブレンド開運香水 -->
+                <div id="content-perfume" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-cosmic-900 via-cosmic-800 to-cosmic-900 p-5 rounded-xl border border-gold-400/30">
+                        <div>
+                            <span class="inline-block text-xs px-2.5 py-0.5 rounded-full bg-gold-400/20 text-gold-300 border border-gold-400/40 mb-2">
+                                あなたの全魅力を統合する特別処方
+                            </span>
+                            <h3 class="text-xl font-bold text-gold-gradient">あなただけの開運ホロスコープ香水（オードトワレ）</h3>
+                            <p class="text-xs text-stone-300 mt-1">太陽・月・金星・木星の4天体を黄金比率でブレンド（10ml容器 ／ 精油合計 10滴・濃度5%）</p>
+                        </div>
+                        <button type="button" onclick="copyRecipe('perfume')" class="text-xs px-3.5 py-2 rounded-lg bg-cosmic-800 hover:bg-cosmic-700 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>香水レシピをコピー</span>
+                        </button>
+                    </div>
+
+                    <!-- 香水の4天体ブレンドリスト -->
+                    <div id="perfume-drops-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- JSで生成 -->
+                    </div>
+
+                    <!-- 香水の作り方＆熟成のコツ -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gold-500/15">
+                        <div class="bg-cosmic-900/50 p-5 rounded-xl border border-stone-800">
+                            <h4 class="text-sm font-bold text-gold-300 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-wine-bottle"></i> 用意する基材（10ml香水瓶・濃度5%）
+                            </h4>
+                            <ul class="text-xs sm:text-sm text-stone-300 space-y-2">
+                                <li class="flex justify-between border-b border-stone-800 pb-1.5">
+                                    <span>無水エタノール（植物性推奨）</span>
+                                    <span class="font-semibold text-gold-300">9ml</span>
+                                </li>
+                                <li class="flex justify-between border-b border-stone-800 pb-1.5">
+                                    <span>精製水（※香り立ちを柔らかくする場合）</span>
+                                    <span class="font-semibold text-gold-300">0.5ml</span>
+                                </li>
+                                <li class="flex justify-between pb-1">
+                                    <span>ロールオンボトル または アトマイザー</span>
+                                    <span class="font-semibold text-gold-300">10ml用 1本</span>
+                                </li>
+                            </ul>
+                            <p class="text-[11px] text-stone-400 mt-3">
+                                ※アルコールが苦手な方は、無水エタノールの代わりに「ホホバオイル 9.5ml」を使うと、肌に優しい練り香水風のロールオンアロマになります。
+                            </p>
+                        </div>
+
+                        <div class="bg-cosmic-900/50 p-5 rounded-xl border border-stone-800">
+                            <h4 class="text-sm font-bold text-gold-300 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-hourglass-half"></i> 開運香水の作り方と「熟成」の儀式
+                            </h4>
+                            <ol class="text-xs sm:text-sm text-stone-300 space-y-2 list-decimal list-inside leading-relaxed">
+                                <li>ガラス容器に<span class="text-gold-300">無水エタノール 9ml</span>を入れます。</li>
+                                <li>ベース（木星・月）→ミドル（太陽）→トップ（金星）の順に<span class="text-gold-300">精油（合計10滴）</span>を垂らします。</li>
+                                <li>最後に精製水 0.5mlを加えてよく振り、冷暗所で<span class="text-gold-300">1週間〜2週間熟成</span>させます。</li>
+                                <li class="text-stone-400 text-xs mt-1">※熟成させることで角が取れ、4つの星の香りが溶け合って深みのある世界に一つの香水に育ちます。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 共通の注意事項 -->
+                <div class="mt-8 p-4 rounded-xl bg-cosmic-950/80 border border-stone-800 text-xs text-stone-400 space-y-1.5">
+                    <p class="font-semibold text-stone-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-gold-400"></i> アロマクラフト作成・ご使用上の注意
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 pl-1">
+                        <li>精油の原液を直接肌につけたり、飲用したりしないでください。</li>
+                        <li>妊娠中・授乳中の方、乳幼児、ペット（特に猫・小鳥）がいるご家庭では使用できない精油があります。</li>
+                        <li>お肌に使用する際は、必ず事前にパッチテストを行い、異常を感じたら直ちに使用を中止してください。</li>
+                        <li>火気の近くでの作成・使用は避け、直射日光の当たらない冷暗所で保管してください。</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 精油詳細モーダル -->
+    <div id="oil-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
+        <div class="glass-panel rounded-2xl max-w-lg w-full p-6 sm:p-8 relative border border-gold-400/40 shadow-2xl transform transition-all">
+            <button type="button" onclick="closeOilModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-cosmic-800 text-stone-300 hover:text-gold-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-2 text-xs text-gold-400 tracking-wider uppercase mb-1">
+                <i class="fa-solid fa-droplet"></i>
+                <span id="modal-oil-note">ミドルノート</span>
+                <span>•</span>
+                <span id="modal-oil-family">ハーブ系</span>
+            </div>
+            
+            <h3 id="modal-oil-name" class="text-2xl font-bold text-gold-gradient mb-1">ローズマリー</h3>
+            <p id="modal-oil-en" class="text-xs text-stone-400 italic mb-4">Rosmarinus officinalis</p>
+
+            <!-- 光毒性バッジ（該当精油のみ表示） -->
+            <div id="modal-phototoxic-badge" class="hidden mb-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/90 border border-amber-500/50 text-amber-300 text-xs">
+                <i class="fa-solid fa-sun"></i>
+                <span>光毒性注意（使用後4〜5時間は直射日光を避けてください）</span>
+            </div>
+
+            <div class="space-y-4 text-sm text-stone-200 leading-relaxed">
+                <div class="bg-cosmic-900/70 p-4 rounded-xl border border-stone-800">
+                    <h4 class="text-xs font-bold text-gold-300 uppercase tracking-wider mb-1.5">✨ 星と香りのメッセージ</h4>
+                    <p id="modal-oil-astro" class="text-xs sm:text-sm text-stone-300"></p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-gold-300 uppercase tracking-wider mb-1">🌿 心と体への働き</h4>
+                    <p id="modal-oil-effect" class="text-xs sm:text-sm text-stone-300"></p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-gold-300 uppercase tracking-wider mb-1">💫 相性の良いブレンド</h4>
+                    <p id="modal-oil-blend" class="text-xs text-stone-400"></p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button type="button" onclick="closeOilModal()" class="px-5 py-2 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-500/40 text-xs font-semibold transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知（コピー完了など） -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-5 py-3 rounded-full bg-cosmic-800 border border-gold-400 text-gold-300 text-xs sm:text-sm shadow-xl">
+        <i class="fa-solid fa-check-circle text-emerald-400"></i>
+        <span id="toast-message">レシピをクリップボードにコピーしました</span>
+    </div>
+
+    <!-- アプリケーションロジック -->
+    <script>
+        // 12星座の定義（黄経0度＝牡羊座から30度刻み）
+        const ZODIAC_SIGNS = [
+            { name: '牡羊座', symbol: '♈', element: '火' },
+            { name: '牡牛座', symbol: '♉', element: '地' },
+            { name: '双子座', symbol: '♊', element: '風' },
+            { name: '蟹座',   symbol: '♋', element: '水' },
+            { name: '獅子座', symbol: '♌', element: '火' },
+            { name: '乙女座', symbol: '♍', element: '地' },
+            { name: '天秤座', symbol: '♎', element: '風' },
+            { name: '蠍座',   symbol: '♏', element: '水' },
+            { name: '射手座', symbol: '♐', element: '火' },
+            { name: '山羊座', symbol: '♑', element: '地' },
+            { name: '水瓶座', symbol: '♒', element: '風' },
+            { name: '魚座',   symbol: '♓', element: '水' }
+        ];
+
+        // ご指定の星座別・天体別精油マッピングテーブル（＋海王星・火星・水星対応）
+        const ZODIAC_AROMA_TABLE = {
+            '牡羊座': { sun: 'ローズマリー', moon: 'プチグレン', venus: 'ゼラニウム', jupiter: 'ブラックペッパー', mars: 'ブラックペッパー', neptune: 'フランキンセンス', mercury: 'ペパーミント' },
+            '牡牛座': { sun: 'ベルガモット', moon: 'パチュリ', venus: 'ローズオットー', jupiter: 'ベチバー', mars: 'ジンジャー', neptune: 'サンダルウッド', mercury: 'サイプレス' },
+            '双子座': { sun: 'ペパーミント', moon: 'ラベンダー', venus: 'ネロリ', jupiter: 'レモングラス', mars: 'ローズマリー', neptune: 'ユーカリ', mercury: 'ペパーミント' },
+            '蟹座':   { sun: 'カモミール・ローマン', moon: 'サンダルウッド', venus: 'イランイラン', jupiter: 'ベンゾイン（安息香）', mars: 'ジンジャー', neptune: 'カモミール・ローマン', mercury: 'ラベンダー' },
+            '獅子座': { sun: 'スイートオレンジ', moon: 'フランキンセンス', venus: 'ジャスミン', jupiter: 'シナモンリーフ', mars: 'ブラックペッパー', neptune: 'ネロリ', mercury: 'ローズマリー' },
+            '乙女座': { sun: 'サイプレス', moon: 'マジョラム', venus: 'ラベンダー', jupiter: 'クラリセージ', mars: 'ペパーミント', neptune: 'マジョラム', mercury: 'サイプレス' },
+            '天秤座': { sun: 'ゼラニウム', moon: 'パルマローザ', venus: 'ローズウッド', jupiter: 'ベルガモット', mars: 'ジンジャー', neptune: 'パルマローザ', mercury: 'レモングラス' },
+            '蠍座':   { sun: 'パチュリ', moon: 'ベチバー', venus: 'イランイラン', jupiter: 'ミルラ（没薬）', mars: 'ブラックペッパー', neptune: 'ミルラ（没薬）', mercury: 'ベチバー' },
+            '射手座': { sun: 'グレープフルーツ', moon: 'ジュニパーベリー', venus: 'オレンジスイート', jupiter: 'フランキンセンス', mars: 'シナモンリーフ', neptune: 'ジュニパーベリー', mercury: 'レモングラス' },
+            '山羊座': { sun: 'シダーウッド', moon: 'ヒノキ', venus: 'サイプレス', jupiter: 'パイン（松）', mars: 'ジンジャー', neptune: 'ヒノキ', mercury: 'シダーウッド' },
+            '水瓶座': { sun: 'ユーカリ', moon: 'ネロリ', venus: 'メリッサ（レモンバーム）', jupiter: 'ジュニパーベリー', mars: 'ローズマリー', neptune: 'ネロリ', mercury: 'ユーカリ' },
+            '魚座':   { sun: 'クラリセージ', moon: 'カモミール・ローマン', venus: 'ローズゼラニウム', jupiter: 'サンダルウッド', mars: 'ジンジャー', neptune: 'サンダルウッド', mercury: 'カモミール・ローマン' }
+        };
+
+        // 精油の詳細データベース（説明モーダル＆光毒性判定用）
+        const OIL_DETAILS = {
+            'ローズマリー': {
+                en: 'Rosmarinus officinalis',
+                note: 'トップ〜ミドルノート',
+                family: 'ハーブ系',
+                phototoxic: false,
+                astro: '太陽や火星の火のエネルギーを宿す香り。迷いを断ち切り、自分らしい意志と集中力を呼び覚まします。',
+                effect: '頭脳を明晰にし、記憶力や集中力を高めます。朝のスプレーや仕事・勉強前のスイッチオンに最適です。',
+                blend: 'ベルガモット、ペパーミント、シダーウッド、フランキンセンス'
+            },
+            'プチグレン': {
+                en: 'Citrus aurantium',
+                note: 'トップ〜ミドルノート',
+                family: '柑橘・樹木系',
+                phototoxic: false,
+                astro: 'ビターオレンジの葉から採れる優しい香り。高ぶった感情を鎮め、心のバランスを取り戻させます。',
+                effect: '深いリラックス効果があり、不安やイライラを和らげて安眠へと導きます。※葉から抽出されるため光毒性はありません。',
+                blend: 'ラベンダー、ベルガモット、ゼラニウム、サンダルウッド'
+            },
+            'ゼラニウム': {
+                en: 'Pelargonium graveolens',
+                note: 'ミドルノート',
+                family: 'フローラル系',
+                phototoxic: false,
+                astro: '金星の調和と愛を象徴する香り。心と体のバランスを整え、人間関係に優しさと魅力をもたらします。',
+                effect: '女性ホルモンのバランスや自律神経の乱れを整え、ストレスによる気分の浮き沈みを穏やかにします。',
+                blend: 'ベルガモット、ラベンダー、スイートオレンジ、ローズウッド'
+            },
+            'ブラックペッパー': {
+                en: 'Piper nigrum',
+                note: 'ミドルノート',
+                family: 'スパイス系',
+                phototoxic: false,
+                astro: '情熱の火星と拡大の木星に通じる香り。停滞したエネルギーを動かし、勝負運と行動力を引き出します。',
+                effect: '心身を温め、気力やスタミナを回復させます。ブレンドに1滴加えるだけで香りが引き締まります。',
+                blend: 'スイートオレンジ、フランキンセンス、ラベンダー、ローズマリー'
+            },
+            'ベルガモット': {
+                en: 'Citrus bergamia',
+                note: 'トップノート',
+                family: '柑橘系',
+                phototoxic: true,
+                astro: '太陽の輝きと金星の優美さを併せ持つ香り。心に光を通し、自然な笑顔と社交性を引き出します。',
+                effect: '紅茶のアールグレイの香りづけにも使われる上品な柑橘香。緊張やストレスを解きほぐし幸福感を与えます。',
+                blend: 'ラベンダー、ゼラニウム、フランキンセンス、ネロリ'
+            },
+            'パチュリ': {
+                en: 'Pogostemon cablin',
+                note: 'ベースノート',
+                family: 'オリエンタル・大地系',
+                phototoxic: false,
+                astro: '大地の安定感と深い洞察力を授ける香り。グラウンディングを促し、揺るがない自分軸を作ります。',
+                effect: '墨汁や湿った土を思わせる落ち着いた香り。考えすぎで頭が疲れたときに心を静め、香水の持続性を高めます。',
+                blend: 'イランイラン、ベルガモット、サンダルウッド、ラベンダー'
+            },
+            'ローズオットー': {
+                en: 'Rosa damascena',
+                note: 'ミドルノート',
+                family: 'フローラル系',
+                phototoxic: false,
+                astro: '「愛と美の星・金星」の最高峰の香り。自己肯定感を高め、内面から溢れる気品と愛され力を引き出します。',
+                effect: '幸福感をもたらす香りの女王。心の傷を癒やし、女性らしい魅力や優しさを最大限に開花させます。',
+                blend: 'サンダルウッド、ベルガモット、ゼラニウム、フランキンセンス'
+            },
+            'ベチバー': {
+                en: 'Vetiveria zizanoides',
+                note: 'ベースノート',
+                family: '大地・根系',
+                phototoxic: false,
+                astro: '「静寂の精油」と呼ばれ、大地のエネルギーと深く繋げる香り。豊かな実りと精神的な安定をもたらします。',
+                effect: '深い森の土のような重厚な香り。焦りや不安を手放させ、地に足をつけた着実な発展をサポートします。',
+                blend: 'サンダルウッド、ラベンダー、グレープフルーツ、イランイラン'
+            },
+            'ペパーミント': {
+                en: 'Mentha piperita',
+                note: 'トップノート',
+                family: 'ハーブ系',
+                phototoxic: false,
+                astro: '知性とコミュニケーションの星・水星に通じる香り。思考をクリアにし、軽やかな行動力を与えます。',
+                effect: '清涼感あふれる香りで気分を瞬時にリフレッシュ。眠気覚ましや頭をスッキリさせたいときに最適です。',
+                blend: 'ローズマリー、ラベンダー、スイートオレンジ、ユーカリ'
+            },
+            'ラベンダー': {
+                en: 'Lavandula angustifolia',
+                note: 'トップ〜ミドルノート',
+                family: 'フローラル・ハーブ系',
+                phototoxic: false,
+                astro: '月の癒やしと調和をもたらす万能の香り。乱れた感情を優しく包み込み、心の平穏を取り戻します。',
+                effect: '自律神経を整え、ストレスや緊張を深く緩和します。他のどの精油とも調和しやすいブレンドの要です。',
+                blend: 'ベルガモット、スイートオレンジ、ゼラニウム、カモミール・ローマン'
+            },
+            'ネロリ': {
+                en: 'Citrus aurantium',
+                note: 'ミドルノート',
+                family: 'フローラル・柑橘系',
+                phototoxic: false,
+                astro: 'ビターオレンジの花から採れる高貴な香り。月の繊細な心を守り、運命の出会いや良縁を引き寄せます。',
+                effect: '天然の精神安定剤とも呼ばれる優雅な香り。ショックや不安を和らげ、明るい希望をもたらします。※花からの抽出のため光毒性はありません。',
+                blend: 'ベルガモット、フランキンセンス、サンダルウッド、ラベンダー'
+            },
+            'レモングラス': {
+                en: 'Cymbopogon citratus',
+                note: 'トップノート',
+                family: 'ハーブ・柑橘系',
+                phototoxic: false,
+                astro: '木星の拡大エネルギーと水星の機転を後押しする香り。停滞感を吹き飛ばし、新しいチャンスを呼び込みます。',
+                effect: 'レモンのような爽やかで力強い香り。やる気や集中力を高め、前向きなエネルギーをチャージします。※イネ科植物のため光毒性はありません。',
+                blend: 'ローズマリー、ゼラニウム、ラベンダー、ユーカリ'
+            },
+            'カモミール・ローマン': {
+                en: 'Chamaemelum nobile',
+                note: 'ミドルノート',
+                family: 'フローラル・ハーブ系',
+                phototoxic: false,
+                astro: '月の母性と無条件の愛を象徴する香り。傷ついたインナーチャイルドを癒やし、深い安心感で満たします。',
+                effect: '青リンゴのような甘く優しい香り。神経の昂ぶりや怒り、悲しみを溶かし、穏やかな眠りへと誘います。',
+                blend: 'ラベンダー、ベルガモット、ネロリ、ゼラニウム'
+            },
+            'サンダルウッド': {
+                en: 'Santalum album',
+                note: 'ベースノート',
+                family: '樹木・オリエンタル系',
+                phototoxic: false,
+                astro: '海王星の浄化と月の静寂を体現する神聖な白檀の香り。雑念を払い、魂の深いレベルでの癒やしをもたらします。',
+                effect: '瞑想にも用いられるウッディで甘い香り。心のざわつきを鎮め、香水に高級感と深い余韻を与えます。',
+                blend: 'フランキンセンス、ローズオットー、ベルガモット、イランイラン'
+            },
+            'イランイラン': {
+                en: 'Cananga odorata',
+                note: 'ミドル〜ベースノート',
+                family: 'エキゾチック・フローラル系',
+                phototoxic: false,
+                astro: '金星の官能性とロマンスを司る香り。心のガードを緩め、愛を受け取る喜びと華やかな魅力を開花させます。',
+                effect: '濃厚で甘美な南国の花の香り。緊張やプレッシャーから解放し、幸福感と自信をもたらします。',
+                blend: 'ベルガモット、スイートオレンジ、サンダルウッド、パチュリ'
+            },
+            'ベンゾイン（安息香）': {
+                en: 'Styrax benzoin',
+                note: 'ベースノート',
+                family: '樹脂・バニラ系',
+                phototoxic: false,
+                astro: '木星の寛大さと豊かさを象徴する甘い樹脂の香り。孤独感や不安を溶かし、温かな愛情と豊穣を引き寄せます。',
+                effect: 'バニラに似た甘く温もりのある香り。冷えた心を温め、深い安心感と幸福感で包み込みます。',
+                blend: 'スイートオレンジ、フランキンセンス、サンダルウッド、ローズ'
+            },
+            'スイートオレンジ': {
+                en: 'Citrus sinensis',
+                note: 'トップノート',
+                family: '柑橘系',
+                phototoxic: false,
+                astro: '太陽の明るくポジティブな生命力をそのまま凝縮した香り。笑顔と幸運を引き寄せ、周囲を明るく照らします。',
+                effect: '誰からも愛されるフレッシュで甘い柑橘香。気分を明るくし、緊張をほぐします。※スイートオレンジは基本的に光毒性の心配が少ない精油です。',
+                blend: 'ラベンダー、フランキンセンス、シナモンリーフ、ゼラニウム'
+            },
+            'オレンジスイート': {
+                en: 'Citrus sinensis',
+                note: 'トップノート',
+                family: '柑橘系',
+                phototoxic: false,
+                astro: '太陽と金星の喜びを分かち合う香り。無邪気な魅力を引き出し、楽しい恋愛や人間関係を育みます。',
+                effect: '心をパッと明るく照らす太陽の香り。ストレスや落ち込みを吹き飛ばし、前向きな気持ちにしてくれます。',
+                blend: 'イランイラン、ネロリ、ラベンダー、サンダルウッド'
+            },
+            'フランキンセンス': {
+                en: 'Boswellia carterii',
+                note: 'ベースノート',
+                family: '樹脂系',
+                phototoxic: false,
+                astro: '古代より神聖な儀式に使われた「天と地を繋ぐ香り」。呼吸を深くし、直感力と高次の幸運を引き寄せます。',
+                effect: 'ウッディでほんのり甘い神秘的な香り。過去への執着や不安を手放させ、心に静寂と気品をもたらします。',
+                blend: 'スイートオレンジ、ベルガモット、ラベンダー、サンダルウッド'
+            },
+            'ジャスミン': {
+                en: 'Jasminum grandiflorum',
+                note: 'ミドル〜ベースノート',
+                family: 'フローラル系',
+                phototoxic: false,
+                astro: '「夜の女王」と呼ばれ、金星の神秘的な魅力とカリスマ性を授ける香り。特別な存在感と恋愛運を高めます。',
+                effect: '華やかで官能的な花の香り。自信喪失や無気力感を吹き飛ばし、深い多幸感をもたらします。',
+                blend: 'ベルガモット、サンダルウッド、スイートオレンジ、ネロリ'
+            },
+            'シナモンリーフ': {
+                en: 'Cinnamomum verum',
+                note: 'ミドル〜ベースノート',
+                family: 'スパイス系',
+                phototoxic: false,
+                astro: '太陽の熱量と木星の繁栄を象徴するスパイシーな香り。情熱の火を灯し、金運や仕事での成功を強力に後押しします。',
+                effect: '温かみのある甘いスパイス香。冷えや停滞感を打破し、エネルギーを活性化させます。※刺激が強いため1滴以下の使用がベストです。',
+                blend: 'スイートオレンジ、フランキンセンス、ベンゾイン、クローブ'
+            },
+            'サイプレス': {
+                en: 'Cupressus sempervirens',
+                note: 'ミドル〜ベースノート',
+                family: '樹木系',
+                phototoxic: false,
+                astro: '冷静な判断力と精神的な自立を促す森の香り。感情の波を鎮め、目標に向かって着実に進む力を与えます。',
+                effect: 'ヒノキに似た清々しいウッディ調の香り。心の動揺や執着を手放させ、スッキリと浄化してくれます。',
+                blend: 'ベルガモット、ラベンダー、ジュニパーベリー、シダーウッド'
+            },
+            'マジョラム': {
+                en: 'Origanum majorana',
+                note: 'ミドルノート',
+                family: 'ハーブ系',
+                phototoxic: false,
+                astro: '月の優しさと温もりを与えるハーブの香り。孤独感やストレスでこわばった心を優しく解きほぐします。',
+                effect: '温かみのあるスパイシーなハーブ香。副交感神経を優位にし、深いリラックスと安眠をもたらします。',
+                blend: 'ラベンダー、ベルガモット、カモミール・ローマン、スイートオレンジ'
+            },
+            'クラリセージ': {
+                en: 'Salvia sclarea',
+                note: 'ミドル〜ベースノート',
+                family: 'ハーブ系',
+                phototoxic: false,
+                astro: '「クリアな目」を語源に持ち、直感力とインスピレーションを高める香り。心の緊張を緩め、幸福感をもたらします。',
+                effect: 'ナッツのような甘みを含む深いハーブ香。女性特有のゆらぎやストレスを和らげ、夢見心地のリラックスを与えます。',
+                blend: 'ベルガモット、ラベンダー、ゼラニウム、サンダルウッド'
+            },
+            'パルマローザ': {
+                en: 'Cymbopogon martinii',
+                note: 'ミドルノート',
+                family: 'フローラル・ハーブ系',
+                phototoxic: false,
+                astro: 'バラに似た優美さと草木の爽やかさを併せ持つ香り。心の渇きを潤し、穏やかな愛情と調和を育みます。',
+                effect: 'ローズに似た上品で優しい香り。不安やストレスを和らげ、気持ちを明るく前向きに整えます。',
+                blend: 'ゼラニウム、ベルガモット、ラベンダー、サンダルウッド'
+            },
+            'ローズウッド': {
+                en: 'Aniba rosaeodora',
+                note: 'ミドルノート',
+                family: '樹木・フローラル系',
+                phototoxic: false,
+                astro: '木の温もりとバラの気品を兼ね備えた香り。繊細な心を守りながら、自然体の魅力と優しさを引き出します。',
+                effect: 'ウッディでフローラルな穏やかな香り。精神的な疲労を回復させ、心にゆとりと安心感を与えます。',
+                blend: 'ゼラニウム、ベルガモット、フランキンセンス、ラベンダー'
+            },
+            'ミルラ（没薬）': {
+                en: 'Commiphora myrrha',
+                note: 'ベースノート',
+                family: '樹脂系',
+                phototoxic: false,
+                astro: '海王星の神秘と蠍座の深い変容を司る神聖な樹脂の香り。過去の痛みを浄化し、内なる強さと富を引き寄せます。',
+                effect: 'スモーキーで落ち着いた深い香り。感情の乱れを鎮め、精神的な成熟と静かな自信を与えます。',
+                blend: 'フランキンセンス、サンダルウッド、パチュリ、ベルガモット'
+            },
+            'グレープフルーツ': {
+                en: 'Citrus paradisi',
+                note: 'トップノート',
+                family: '柑橘系',
+                phototoxic: true,
+                astro: '太陽の軽やかな輝きと楽観性を授ける香り。停滞した空気を一新し、幸運とチャンスを軽やかに引き寄せます。',
+                effect: 'みずみずしく爽快な柑橘香。気分をリフレッシュさせ、ダイエットや前向きな行動のモチベーションを高めます。',
+                blend: 'ローズマリー、ジュニパーベリー、ゼラニウム、ラベンダー'
+            },
+            'ジュニパーベリー': {
+                en: 'Juniperus communis',
+                note: 'ミドルノート',
+                family: '樹木・スパイス系',
+                phototoxic: false,
+                astro: '強力な浄化力を持ち、ネガティブなエネルギーを払い除ける香り。心をクリアにし、新たな挑戦を後押しします。',
+                effect: 'ジンの香りづけにも使われる清々しいウッディ調の香り。気持ちの停滞やモヤモヤをスッキリ浄化します。',
+                blend: 'グレープフルーツ、サイプレス、ベルガモット、ローズマリー'
+            },
+            'シダーウッド': {
+                en: 'Cedrus atlantica',
+                note: 'ベースノート',
+                family: '樹木系',
+                phototoxic: false,
+                astro: '大樹のように揺るがない信念と威厳を授ける香り。不安や迷いを鎮め、目標達成への着実な歩みを支えます。',
+                effect: '落ち着きのあるウッディな香り。心を安定させ、集中力と精神的な強さを養います。',
+                blend: 'ベルガモット、サイプレス、フランキンセンス、ローズマリー'
+            },
+            'ヒノキ': {
+                en: 'Chamaecyparis obtusa',
+                note: 'ミドル〜ベースノート',
+                family: '樹木系',
+                phototoxic: false,
+                astro: '日本の神聖な森の浄化力を宿す香り。心の奥深くに安心感をもたらし、本来の自分へと還る癒やしを与えます。',
+                effect: '森林浴をしているような清々しい香り。ストレスを和らげ、心身の疲労を深く癒やします。',
+                blend: 'スイートオレンジ、ベルガモット、ラベンダー、シダーウッド'
+            },
+            'パイン（松）': {
+                en: 'Pinus sylvestris',
+                note: 'ミドルノート',
+                family: '樹木系',
+                phototoxic: false,
+                astro: '常緑の生命力と木星の繁栄を象徴する香り。深い呼吸を促し、困難を乗り越えるバイタリティを与えます。',
+                effect: 'フレッシュな針葉樹の香り。心身の疲労をリフレッシュし、前向きなエネルギーをチャージします。',
+                blend: 'ユーカリ、ローズマリー、レモン、シダーウッド'
+            },
+            'ユーカリ': {
+                en: 'Eucalyptus globulus',
+                note: 'トップノート',
+                family: '樹木・ハーブ系',
+                phototoxic: false,
+                astro: '風のように自由でクリアな思考をもたらす香り。閉塞感を打破し、新しい未来へのインスピレーションを開きます。',
+                effect: 'シャープで清涼感のある香り。頭をスッキリさせ、呼吸を深めて集中力を高めます。',
+                blend: 'ペパーミント、ラベンダー、スイートオレンジ、ローズマリー'
+            },
+            'メリッサ（レモンバーム）': {
+                en: 'Melissa officinalis',
+                note: 'トップ〜ミドルノート',
+                family: 'ハーブ・柑橘系',
+                phototoxic: false,
+                astro: '「長寿の霊薬」とも呼ばれる希少な香り。傷ついた心を優しく癒やし、愛と希望に満ちた波動を高めます。',
+                effect: 'レモンのように爽やかで甘いハーブ香。深い悲しみや不安を和らげ、心に穏やかな喜びをもたらします。',
+                blend: 'ラベンダー、ネロリ、ゼラニウム、ベルガモット'
+            },
+            'ローズゼラニウム': {
+                en: 'Pelargonium capitatum',
+                note: 'ミドルノート',
+                family: 'フローラル系',
+                phototoxic: false,
+                astro: 'バラのような華やかさと優しさで金星の愛を引き寄せる香り。感受性を豊かにし、魅力を優しく引き出します。',
+                effect: 'ゼラニウムの中でも特にローズに近い甘い香り。心のバランスを整え、幸福感と女性らしさを高めます。',
+                blend: 'ベルガモット、ラベンダー、サンダルウッド、スイートオレンジ'
+            },
+            'ジンジャー': {
+                en: 'Zingiber officinale',
+                note: 'ミドル〜ベースノート',
+                family: 'スパイス系',
+                phototoxic: false,
+                astro: '火星の熱い情熱と実行力を呼び覚ます香り。冷えた心に火を灯し、迷いを断ち切って行動する勇気を与えます。',
+                effect: '温かみのあるスパイシーな香り。気力や自信を取り戻し、心身を活性化させます。',
+                blend: 'スイートオレンジ、ベルガモット、フランキンセンス、シダーウッド'
+            }
+        };
+
+        // テーマ別の設定情報
+        const THEME_CONFIG = {
+            love: {
+                key: 'love',
+                title: '恋愛運・魅力アップ',
+                icon: 'fa-heart text-rose-400',
+                badgeClass: 'bg-rose-950/90 text-rose-200 border-rose-500/40',
+                planetsText: '太陽 × 月 × 金星',
+                desc: '「愛と美の星・金星」の香りを加え、あなたの魅力と愛され力を最大限に引き出します。'
+            },
+            wealth: {
+                key: 'wealth',
+                title: '金運・仕事・拡大発展',
+                icon: 'fa-crown text-amber-400',
+                badgeClass: 'bg-amber-950/90 text-amber-200 border-amber-500/40',
+                planetsText: '太陽 × 木星（＋水星）',
+                desc: '「幸運と拡大の星・木星」の香りを味方につけ、チャンスを引き寄せ成功を後押しします。'
+            },
+            healing: {
+                key: 'healing',
+                title: '癒やし・メンタル安定',
+                icon: 'fa-moon text-cyan-400',
+                badgeClass: 'bg-cyan-950/90 text-cyan-200 border-cyan-500/40',
+                planetsText: '太陽 × 月 × 海王星',
+                desc: '「心の月」と「浄化の海王星」を合わせ、ストレスを溶かして深い安心感に包まれます。'
+            },
+            action: {
+                key: 'action',
+                title: '行動力・勝負運アップ',
+                icon: 'fa-fire text-orange-400',
+                badgeClass: 'bg-orange-950/90 text-orange-200 border-orange-500/40',
+                planetsText: '太陽 × 火星',
+                desc: '「情熱と行動の星・火星」のスパイシーな香りで、迷いを断ち切り一歩踏み出す勇気をくれます。'
+            }
+        };
+
+        // 現在の計算結果を保持するグローバル変数
+        let currentRecipeData = {
+            craftText: '',
+            perfumeText: ''
+        };
+        let currentNatalPositions = null;
+
+        // 出生時刻不明チェックボックスの連動
+        document.getElementById('unknown-time').addEventListener('change', function(e) {
+            const timeInput = document.getElementById('birth-time');
+            if (e.target.checked) {
+                timeInput.value = '12:00';
+                timeInput.disabled = true;
+                timeInput.classList.add('opacity-50');
+            } else {
+                timeInput.disabled = false;
+                timeInput.classList.remove('opacity-50');
+            }
+        });
+
+        // 黄経（0〜360度）から星座オブジェクトを取得する関数
+        function getZodiacFromLongitude(lon) {
+            const normalized = ((lon % 360) + 360) % 360;
+            const index = Math.floor(normalized / 30);
+            const degree = Math.floor(normalized % 30);
+            return {
+                ...ZODIAC_SIGNS[index],
+                degree: degree,
+                rawLon: normalized
+            };
+        }
+
+        // 2つの黄経の最短角度差（0〜180度）を計算する関数
+        function getAngleDiff(lon1, lon2) {
+            let diff = Math.abs(lon1 - lon2) % 360;
+            if (diff > 180) diff = 360 - diff;
+            return diff;
+        }
+
+        // トランジット（指定日時または現在時刻）の月を計算する関数
+        function calculateTransitMoonForDate(targetDateObj) {
+            const dateToCalc = targetDateObj || new Date();
+            const astroTime = Astronomy.MakeTime(dateToCalc);
+            const geoVec = Astronomy.GeoVector(Astronomy.Body.Moon, astroTime, true);
+            const ecliptic = Astronomy.Ecliptic(geoVec);
+            return {
+                targetDate: dateToCalc,
+                isCustomDate: !!targetDateObj,
+                moon: getZodiacFromLongitude(ecliptic.elon)
+            };
+        }
+
+        // Astronomy Engine を使って天体の黄道経度（Ecliptic Longitude）を計算する関数
+        function calculatePlanetPositions(dateObj) {
+            const astroTime = Astronomy.MakeTime(dateObj);
+
+            const getLon = (body) => {
+                const geoVec = Astronomy.GeoVector(body, astroTime, true);
+                const ecliptic = Astronomy.Ecliptic(geoVec);
+                return ecliptic.elon;
+            };
+
+            return {
+                sun: getZodiacFromLongitude(getLon(Astronomy.Body.Sun)),
+                moon: getZodiacFromLongitude(getLon(Astronomy.Body.Moon)),
+                mercury: getZodiacFromLongitude(getLon(Astronomy.Body.Mercury)),
+                venus: getZodiacFromLongitude(getLon(Astronomy.Body.Venus)),
+                mars: getZodiacFromLongitude(getLon(Astronomy.Body.Mars)),
+                jupiter: getZodiacFromLongitude(getLon(Astronomy.Body.Jupiter)),
+                neptune: getZodiacFromLongitude(getLon(Astronomy.Body.Neptune))
+            };
+        }
+
+        // フォーム送信イベント（ホロスコープ解析＆レシピ生成）
+        document.getElementById('astro-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const dateStr = document.getElementById('birth-date').value;
+            const isUnknownTime = document.getElementById('unknown-time').checked;
+            const timeStr = isUnknownTime ? '12:00' : (document.getElementById('birth-time').value || '12:00');
+
+            if (!dateStr) return;
+
+            // 日本時間(JST)基準でDateオブジェクト生成
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const [hour, minute] = timeStr.split(':').map(Number);
+            const birthDateObj = new Date(year, month - 1, day, hour, minute);
+
+            // 天体計算の実行
+            const positions = calculatePlanetPositions(birthDateObj);
+            currentNatalPositions = positions;
+
+            // トランジット日付入力欄を今日の日付に初期化
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            document.getElementById('target-transit-date').value = todayStr;
+
+            const transitData = calculateTransitMoonForDate(null);
+
+            // UIの描画
+            renderResults(birthDateObj, isUnknownTime, positions, transitData);
+        });
+
+        // 対象日（勝負の日など）が変更されたときにバイオリズム部分だけ再計算・再描画する関数
+        function updateTransitForSelectedDate() {
+            if (!currentNatalPositions) return;
+            const targetDateStr = document.getElementById('target-transit-date').value;
+            if (!targetDateStr) return;
+
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            let transitData;
+            if (targetDateStr === todayStr) {
+                transitData = calculateTransitMoonForDate(null);
+            } else {
+                const [y, m, d] = targetDateStr.split('-').map(Number);
+                // 指定日は正午12:00基準で計算
+                const customDateObj = new Date(y, m - 1, d, 12, 0);
+                transitData = calculateTransitMoonForDate(customDateObj);
+            }
+
+            renderBiorhythmSection(currentNatalPositions, transitData);
+            showToast(`${targetDateStr.replace(/-/g, '/')} のバイオリズム調合に更新しました`);
+        }
+
+        // 「今日に戻す」ボタン処理
+        function resetTransitToToday() {
+            if (!currentNatalPositions) return;
+            const now = new Date();
+            const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            document.getElementById('target-transit-date').value = todayStr;
+            const transitData = calculateTransitMoonForDate(null);
+            renderBiorhythmSection(currentNatalPositions, transitData);
+            showToast('現在時刻（今日）のバイオリズムに戻しました');
+        }
+
+        // バイオリズム（トランジット月 × ネイタル天体）セクション専用の描画関数
+        function renderBiorhythmSection(positions, transitData) {
+            const moonSign = positions.moon.name;
+            const venusSign = positions.venus.name;
+            const marsSign = positions.mars.name;
+            const mercurySign = positions.mercury.name;
+
+            const moonOil = ZODIAC_AROMA_TABLE[moonSign].moon;
+            const venusOil = ZODIAC_AROMA_TABLE[venusSign].venus;
+            const marsOil = ZODIAC_AROMA_TABLE[marsSign].mars;
+            const mercuryOil = ZODIAC_AROMA_TABLE[mercurySign].mercury;
+
+            const tDate = transitData.targetDate;
+            const tMoon = transitData.moon;
+            const tYear = tDate.getFullYear();
+            const tMonth = tDate.getMonth() + 1;
+            const tDay = tDate.getDate();
+            const tHour = String(tDate.getHours()).padStart(2, '0');
+            const tMin = String(tDate.getMinutes()).padStart(2, '0');
+
+            const timeLabel = transitData.isCustomDate
+                ? `指定日(${tYear}/${tMonth}/${tDay} 12:00)の月`
+                : `現在(${tMonth}/${tDay} ${tHour}:${tMin})の月`;
+
+            document.getElementById('transit-timestamp').innerHTML = 
+                `<i class="fa-solid fa-moon text-indigo-300"></i> <span>${timeLabel}：<strong>${tMoon.symbol} ${tMoon.name} ${tMoon.degree}°</strong></span>`;
+
+            const transitMoonCalmOil = ZODIAC_AROMA_TABLE[tMoon.name].moon;
+
+            // ネイタル金星・火星との角度（アスペクト）チェック（オーブ±8度で判定）
+            const diffVenus = getAngleDiff(tMoon.rawLon, positions.venus.rawLon);
+            const diffMars = getAngleDiff(tMoon.rawLon, positions.mars.rawLon);
+
+            const isVenusHard = (Math.abs(diffVenus - 90) <= 8) || (Math.abs(diffVenus - 180) <= 8);
+            const isMarsHard = (Math.abs(diffMars - 90) <= 8) || (Math.abs(diffMars - 180) <= 8);
+
+            const calmingOil = moonOil;
+            const dayWord = transitData.isCustomDate ? `${tMonth}月${tDay}日` : '今日';
+
+            let statusHtml = '';
+            if (isMarsHard || isVenusHard) {
+                const targetName = isMarsHard && isVenusHard ? 'ネイタル火星＆金星' : (isMarsHard ? 'ネイタル火星（行動・情熱）' : 'ネイタル金星（恋愛・感情）');
+                const adviceDetail = isMarsHard 
+                    ? `${dayWord}は焦りやイライラ、エネルギーの空回りが起きやすいタイミングです。スパイシーな香りは控えめにし、鎮静系アロマで深呼吸を。`
+                    : `${dayWord}は恋愛や対人面で気持ちが高ぶりすぎたり、気疲れしやすいタイミングです。鎮静系アロマで心を穏やかに整えましょう。`;
+
+                statusHtml = `
+                    <div class="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-indigo-950/90 via-purple-950/80 to-indigo-950/90 border border-indigo-400/50 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">
+                                <i class="fa-solid fa-scale-balanced"></i> バランス調整モード発動中
+                            </span>
+                            <span class="text-xs text-stone-300">空の月（${tMoon.name}）× ${targetName} がハード角度</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+                            ${adviceDetail}
+                        </p>
+                        <div class="p-3 rounded-lg bg-cosmic-950/80 border border-gold-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-xs text-stone-300">
+                                <span class="text-gold-300 font-bold">🌿 ${dayWord}の鎮静・調整レスキュー精油：</span>
+                                あなたの心を落ち着かせる「ネイタル月の香り」を取り入れてバランスを整えましょう。
+                            </div>
+                            <button type="button" onclick="openOilModal('${calmingOil}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-500/40 text-xs font-bold transition">
+                                <i class="fa-solid fa-droplet mr-1"></i>${calmingOil}（1〜2滴）
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <div class="p-4 sm:p-5 rounded-xl bg-cosmic-900/80 border border-indigo-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="text-xs text-indigo-300 font-semibold">
+                                ✨ ${dayWord}の空の月：${tMoon.symbol} ${tMoon.name}（約2.5日間のバイオリズム）
+                            </div>
+                            <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+                                ${dayWord}は星のエネルギーがスムーズに流れやすい穏やかな時期です。目的別のネイタルアロマに、${tMoon.name}の月が司る<strong>「${transitMoonCalmOil}」</strong>を1滴ブレンドすると、その日の運気の波に心地よく乗れます。
+                            </p>
+                        </div>
+                        <button type="button" onclick="openOilModal('${transitMoonCalmOil}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs font-bold transition">
+                            <i class="fa-solid fa-moon mr-1"></i>${dayWord}の月の香り：${transitMoonCalmOil}
+                        </button>
+                    </div>
+                `;
+            }
+            document.getElementById('biorhythm-status-box').innerHTML = statusHtml;
+
+            const bioCombos = [
+                {
+                    label: `${dayWord}の恋愛・魅力アップ`,
+                    icon: 'fa-heart text-rose-400',
+                    natalRole: `ネイタル金星（${venusSign}）`,
+                    natalOil: venusOil,
+                    transitOil: isVenusHard ? calmingOil : transitMoonCalmOil,
+                    transitNote: isVenusHard ? '鎮静バランス調整' : `${dayWord}の月（${tMoon.name}）`
+                },
+                {
+                    label: `${dayWord}の行動力・勝負運`,
+                    icon: 'fa-fire text-orange-400',
+                    natalRole: `ネイタル火星（${marsSign}）`,
+                    natalOil: marsOil,
+                    transitOil: isMarsHard ? calmingOil : transitMoonCalmOil,
+                    transitNote: isMarsHard ? '鎮静バランス調整' : `${dayWord}の月（${tMoon.name}）`
+                },
+                {
+                    label: `${dayWord}の仕事・会話・発信運`,
+                    icon: 'fa-feather-pointed text-emerald-400',
+                    natalRole: `ネイタル水星（${mercurySign}）`,
+                    natalOil: mercuryOil,
+                    transitOil: transitMoonCalmOil,
+                    transitNote: `${dayWord}の月（${tMoon.name}）`
+                },
+                {
+                    label: `${dayWord}のリラックス・心のケア`,
+                    icon: 'fa-moon text-indigo-300',
+                    natalRole: `ネイタル月（${moonSign}）`,
+                    natalOil: moonOil,
+                    transitOil: transitMoonCalmOil,
+                    transitNote: `${dayWord}の月（${tMoon.name}）`
+                }
+            ];
+
+            document.getElementById('biorhythm-combos-grid').innerHTML = bioCombos.map(c => {
+                const isSame = c.natalOil === c.transitOil;
+                return `
+                    <div class="p-3.5 rounded-xl bg-cosmic-900/70 border border-stone-800 hover:border-gold-500/30 transition flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-stone-100 flex items-center gap-1.5">
+                                <i class="fa-solid ${c.icon}"></i> ${c.label}
+                            </span>
+                            <span class="text-[10px] text-stone-400">${c.natalRole}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
+                            <button type="button" onclick="openOilModal('${c.natalOil}')" class="px-2.5 py-1 rounded-md bg-cosmic-950 border border-gold-500/30 text-gold-300 font-semibold hover:bg-gold-500/10">
+                                ${c.natalOil}
+                            </button>
+                            <span class="text-stone-500">×</span>
+                            <button type="button" onclick="openOilModal('${c.transitOil}')" class="px-2.5 py-1 rounded-md bg-indigo-950/60 border border-indigo-400/30 text-indigo-200 font-semibold hover:bg-indigo-500/20">
+                                ${c.transitOil} <span class="text-[10px] opacity-75">(${c.transitNote})</span>
+                            </button>
+                            ${isSame ? '<span class="text-[10px] text-amber-300 font-bold ml-1">★共鳴ブレンド</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 計算結果を画面に描画するメイン関数
+        function renderResults(dateObj, isUnknownTime, positions, transitData) {
+            // 1. 計算日時の表示更新
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            document.getElementById('calc-timestamp').textContent = 
+                `出生日時：${y}年${m}月${d}日 ${isUnknownTime ? '12:00（時刻不明仮定）' : `${hh}:${mm}`}`;
+
+            // 各天体の星座名と対応精油を取得
+            const sunSign = positions.sun.name;
+            const moonSign = positions.moon.name;
+            const venusSign = positions.venus.name;
+            const jupiterSign = positions.jupiter.name;
+            const mercurySign = positions.mercury.name;
+            const marsSign = positions.mars.name;
+            const neptuneSign = positions.neptune.name;
+
+            const sunOil = ZODIAC_AROMA_TABLE[sunSign].sun;
+            const moonOil = ZODIAC_AROMA_TABLE[moonSign].moon;
+            const venusOil = ZODIAC_AROMA_TABLE[venusSign].venus;
+            const jupiterOil = ZODIAC_AROMA_TABLE[jupiterSign].jupiter;
+            const mercuryOil = ZODIAC_AROMA_TABLE[mercurySign].mercury;
+            const marsOil = ZODIAC_AROMA_TABLE[marsSign].mars;
+            const neptuneOil = ZODIAC_AROMA_TABLE[neptuneSign].neptune;
+
+            // 2. ホロスコープ調合カルテ（全7天体カード）の生成
+            const planetCards = [
+                { role: '太陽（基本・自分らしさ）', icon: 'fa-sun text-amber-400', sign: positions.sun, oil: sunOil },
+                { role: '月（心の安心・癒やし）', icon: 'fa-moon text-indigo-300', sign: positions.moon, oil: moonOil },
+                { role: '金星（恋愛・魅力アップ）', icon: 'fa-heart text-rose-400', sign: positions.venus, oil: venusOil },
+                { role: '木星（金運・発展・開運）', icon: 'fa-crown text-yellow-400', sign: positions.jupiter, oil: jupiterOil },
+                { role: '水星（知性・仕事・伝達）', icon: 'fa-feather-pointed text-emerald-400', sign: positions.mercury, oil: mercuryOil },
+                { role: '火星（行動力・情熱・勝負）', icon: 'fa-fire text-orange-400', sign: positions.mars, oil: marsOil },
+                { role: '海王星（浄化・直感・癒やし）', icon: 'fa-water text-cyan-400', sign: positions.neptune, oil: neptuneOil }
+            ];
+
+            const gridEl = document.getElementById('planet-cards-grid');
+            gridEl.innerHTML = planetCards.map(p => `
+                <div class="glass-card rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs text-stone-400 flex items-center gap-1.5 mb-2">
+                            <i class="fa-solid ${p.icon}"></i>
+                            <span>${p.role}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between mb-3">
+                            <span class="text-lg font-bold text-stone-100">${p.sign.symbol} ${p.sign.name}</span>
+                            <span class="text-xs text-stone-500">${p.sign.degree}°</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openOilModal('${p.oil}')"
+                        class="w-full text-left px-3 py-2 rounded-lg bg-cosmic-900/90 hover:bg-gold-500/20 border border-gold-500/30 transition flex items-center justify-between group">
+                        <span class="text-sm font-semibold text-gold-300 group-hover:text-gold-200">
+                            <i class="fa-solid fa-droplet text-xs mr-1.5 opacity-80"></i>${p.oil}
+                        </span>
+                        <span class="text-[10px] text-stone-400 group-hover:text-gold-300">詳細 <i class="fa-solid fa-chevron-right"></i></span>
+                    </button>
+                </div>
+            `).join('');
+
+            // 2.5 今日のバイオリズム（トランジットの月 × ネイタル天体）の描画
+            renderBiorhythmSection(positions, transitData);
+            const transitMoonCalmOil = ZODIAC_AROMA_TABLE[transitData.moon.name].moon;
+
+            // 3. 4つのテーマ別アロマスプレー（10ml・合計5滴の黄金バランス）をすべて生成
+            const orderedKeys = ['love', 'wealth', 'healing', 'action'];
+            const allUsedOils = new Set();
+            allUsedOils.add(transitMoonCalmOil);
+            let craftCopyLines = [`【Astral Aroma Atelier 4大テーマ別調合カルテ】`];
+
+            const craftCardsHtml = orderedKeys.map(tKey => {
+                const tInfo = THEME_CONFIG[tKey];
+                let rawCraftDrops = [];
+
+                if (tKey === 'love') {
+                    rawCraftDrops = [
+                        { oil: sunOil, drops: 2, role: `太陽・${sunSign}（基本の軸）` },
+                        { oil: moonOil, drops: 2, role: `月・${moonSign}（心の安心）` },
+                        { oil: venusOil, drops: 1, role: `金星・${venusSign}（魅力のアクセント）` }
+                    ];
+                } else if (tKey === 'wealth') {
+                    rawCraftDrops = [
+                        { oil: sunOil, drops: 2, role: `太陽・${sunSign}（基本の軸）` },
+                        { oil: mercuryOil, drops: 1, role: `水星・${mercurySign}（知性・機転）` },
+                        { oil: jupiterOil, drops: 2, role: `木星・${jupiterSign}（拡大・幸運）` }
+                    ];
+                } else if (tKey === 'healing') {
+                    rawCraftDrops = [
+                        { oil: sunOil, drops: 2, role: `太陽・${sunSign}（基本の軸）` },
+                        { oil: moonOil, drops: 2, role: `月・${moonSign}（心の癒やし）` },
+                        { oil: neptuneOil, drops: 1, role: `海王星・${neptuneSign}（浄化のアクセント）` }
+                    ];
+                } else if (tKey === 'action') {
+                    rawCraftDrops = [
+                        { oil: sunOil, drops: 3, role: `太陽・${sunSign}（揺るがない意志）` },
+                        { oil: marsOil, drops: 2, role: `火星・${marsSign}（情熱と行動力）` }
+                    ];
+                }
+
+                // 同じ精油がカブったときの統合ルール（「運命のシグネチャーオイル」演出）
+                const mergedCraft = {};
+                rawCraftDrops.forEach(item => {
+                    allUsedOils.add(item.oil);
+                    if (!mergedCraft[item.oil]) {
+                        mergedCraft[item.oil] = { oil: item.oil, drops: 0, roles: [], isSignature: false };
+                    } else {
+                        mergedCraft[item.oil].isSignature = true;
+                    }
+                    mergedCraft[item.oil].drops += item.drops;
+                    mergedCraft[item.oil].roles.push(item.role);
+                });
+
+                const craftItems = Object.values(mergedCraft);
+                const hasSig = craftItems.some(i => i.isSignature);
+
+                // コピー用テキスト追記
+                craftCopyLines.push(`\n■ ${tInfo.title}（${tInfo.planetsText}）`);
+                craftItems.forEach(i => {
+                    craftCopyLines.push(`・${i.oil}：${i.drops}滴${i.isSignature ? ' ★運命のシグネチャーオイル' : ''}`);
+                });
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border border-gold-500/20">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <h4 class="text-base sm:text-lg font-bold text-stone-100 flex items-center gap-2">
+                                    <i class="fa-solid ${tInfo.icon}"></i>
+                                    <span>${tInfo.title}</span>
+                                </h4>
+                                <span class="text-[10px] px-2 py-0.5 rounded border ${tInfo.badgeClass} shrink-0">
+                                    ${tInfo.planetsText}
+                                </span>
+                            </div>
+                            <p class="text-xs text-stone-400 leading-relaxed mb-4">${tInfo.desc}</p>
+
+                            ${hasSig ? `
+                                <div class="mb-3 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500/20 via-gold-500/20 to-amber-500/20 border border-gold-400/40 text-xs text-gold-200 flex items-center gap-2">
+                                    <i class="fa-solid fa-star text-gold-300"></i>
+                                    <span>複数の天体が共鳴！「運命のシグネチャーオイル」が誕生しました</span>
+                                </div>
+                            ` : ''}
+
+                            <div class="space-y-2.5">
+                                ${craftItems.map(item => `
+                                    <div class="p-3 rounded-xl bg-cosmic-950/75 border ${item.isSignature ? 'border-gold-400/50' : 'border-stone-800'} flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <button type="button" onclick="openOilModal('${item.oil}')" class="text-sm font-bold text-gold-300 hover:underline text-left">
+                                                    ${item.oil}
+                                                </button>
+                                                ${item.isSignature ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-400/40">★シグネチャー</span>' : ''}
+                                            </div>
+                                            <div class="text-[11px] text-stone-400 truncate mt-0.5">${item.roles.join(' ＋ ')}</div>
+                                        </div>
+                                        <div class="shrink-0 text-right">
+                                            <span class="text-lg font-bold text-stone-100">${item.drops}</span>
+                                            <span class="text-xs text-gold-400 ml-0.5">滴</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('all-themes-craft-list').innerHTML = craftCardsHtml;
+            craftCopyLines.push(`\n【基材（10ml容器）】無水エタノール 2ml ＋ 精製水 8ml`);
+            currentRecipeData.craftText = craftCopyLines.join('\n');
+
+            // 4. 全天体ブレンド開運香水（10ml・合計10滴の黄金比率）の生成
+            const rawPerfumeDrops = [
+                { oil: sunOil, drops: 4, role: `太陽・${sunSign}（核となる自分らしさ）` },
+                { oil: moonOil, drops: 3, role: `月・${moonSign}（心を満たす癒やし）` },
+                { oil: venusOil, drops: 2, role: `金星・${venusSign}（愛と魅力の輝き）` },
+                { oil: jupiterOil, drops: 1, role: `木星・${jupiterSign}（幸運と拡大の鍵）` }
+            ];
+
+            const mergedPerfume = {};
+            rawPerfumeDrops.forEach(item => {
+                allUsedOils.add(item.oil);
+                if (!mergedPerfume[item.oil]) {
+                    mergedPerfume[item.oil] = { oil: item.oil, drops: 0, roles: [], isSignature: false };
+                } else {
+                    mergedPerfume[item.oil].isSignature = true;
+                }
+                mergedPerfume[item.oil].drops += item.drops;
+                mergedPerfume[item.oil].roles.push(item.role);
+            });
+
+            const perfumeItems = Object.values(mergedPerfume);
+            let perfumeCopyLines = [`【Astral Aroma Atelier 開運ホロスコープ香水レシピ（10ml・合計10滴）】`];
+
+            document.getElementById('perfume-drops-list').innerHTML = perfumeItems.map(item => {
+                perfumeCopyLines.push(`・${item.oil}：${item.drops}滴（${item.roles.join(' / ')}）`);
+                return `
+                    <div class="glass-card rounded-xl p-4 flex flex-col justify-between border ${item.isSignature ? 'border-gold-400/60 bg-gold-500/5' : 'border-gold-500/20'}">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <span class="text-[11px] text-stone-400">${item.roles.join(' ＋ ')}</span>
+                            </div>
+                            <button type="button" onclick="openOilModal('${item.oil}')" class="text-base font-bold text-gold-300 hover:underline text-left block mb-2">
+                                ${item.oil}
+                            </button>
+                            ${item.isSignature ? '<span class="inline-block text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-200 border border-gold-400/40 mb-2">★運命のシグネチャーオイル</span>' : ''}
+                        </div>
+                        <div class="pt-2 border-t border-stone-800 flex items-baseline justify-between">
+                            <span class="text-xs text-stone-400">配合滴数</span>
+                            <div>
+                                <span class="text-2xl font-bold text-stone-100">${item.drops}</span>
+                                <span class="text-xs text-gold-400 ml-0.5">滴</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            perfumeCopyLines.push(`【基材（10ml香水瓶）】無水エタノール 9ml ＋ 精製水 0.5ml（1〜2週間熟成）`);
+            currentRecipeData.perfumeText = perfumeCopyLines.join('\n');
+
+            // 5. 光毒性安全アラートの自動チェック（ベルガモット・グレープフルーツ等が含まれる場合のみ表示）
+            const phototoxicOils = Array.from(allUsedOils).filter(oilName => OIL_DETAILS[oilName] && OIL_DETAILS[oilName].phototoxic);
+            const safetyBox = document.getElementById('safety-alert-box');
+            if (phototoxicOils.length > 0) {
+                document.getElementById('safety-alert-text').textContent =
+                    `※今回のレシピには柑橘系精油（${phototoxicOils.join('・')}）が含まれるため、肌につけた直後（4〜5時間）の直射日光は避けてください（光毒性注意）。日中に使用する際は衣服で隠れる部位につけるか、ルームスプレーとしてお楽しみください。`;
+                safetyBox.classList.remove('hidden');
+            } else {
+                safetyBox.classList.add('hidden');
+            }
+
+            // 結果セクションを表示してスムーズにスクロール
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 「各天体の役割と導き方」アコーディオンの開閉
+        function toggleMethodGuide() {
+            const content = document.getElementById('method-guide-content');
+            const icon = document.getElementById('method-guide-icon');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // レシピタブ切り替え処理
+        function switchRecipeTab(tabName) {
+            const tabCraft = document.getElementById('tab-craft');
+            const tabPerfume = document.getElementById('tab-perfume');
+            const contentCraft = document.getElementById('content-craft');
+            const contentPerfume = document.getElementById('content-perfume');
+
+            if (tabName === 'craft') {
+                tabCraft.className = 'flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gold-500 text-cosmic-950 shadow-md';
+                tabPerfume.className = 'flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-cosmic-900/80 text-stone-300 border border-gold-500/30 hover:border-gold-400';
+                contentCraft.classList.remove('hidden');
+                contentPerfume.classList.add('hidden');
+            } else {
+                tabPerfume.className = 'flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-gold-500 text-cosmic-950 shadow-md';
+                tabCraft.className = 'flex-1 py-3 px-4 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-cosmic-900/80 text-stone-300 border border-gold-500/30 hover:border-gold-400';
+                contentPerfume.classList.remove('hidden');
+                contentCraft.classList.add('hidden');
+            }
+        }
+
+        // 精油詳細モーダルを開く
+        function openOilModal(oilName) {
+            const info = OIL_DETAILS[oilName];
+            if (!info) return;
+
+            document.getElementById('modal-oil-name').textContent = oilName;
+            document.getElementById('modal-oil-en').textContent = info.en;
+            document.getElementById('modal-oil-note').textContent = info.note;
+            document.getElementById('modal-oil-family').textContent = info.family;
+            document.getElementById('modal-oil-astro').textContent = info.astro;
+            document.getElementById('modal-oil-effect').textContent = info.effect;
+            document.getElementById('modal-oil-blend').textContent = info.blend;
+
+            const badge = document.getElementById('modal-phototoxic-badge');
+            if (info.phototoxic) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('oil-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // 精油詳細モーダルを閉じる
+        function closeOilModal() {
+            const modal = document.getElementById('oil-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // モーダル背景クリックで閉じる
+        document.getElementById('oil-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeOilModal();
+            }
+        });
+
+        // レシピをクリップボードにコピーする（iFrame対応 execCommand 使用）
+        function copyRecipe(type) {
+            const text = type === 'craft' ? currentRecipeData.craftText : currentRecipeData.perfumeText;
+            if (!text) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(type === 'craft' ? '全4テーマのスプレーレシピをコピーしました' : '開運香水のレシピをコピーしました');
+            } catch (err) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // トースト通知を表示
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
